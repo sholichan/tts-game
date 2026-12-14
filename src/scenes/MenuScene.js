@@ -271,7 +271,7 @@ export class MenuScene extends Phaser.Scene {
     });
 
     this.add
-      .text(GAME_WIDTH / 2, 174, 'TEKA-TEKI', {
+      .text(GAME_WIDTH / 2, 174, 'WORDS', {
         fontFamily: FONT_DISPLAY,
         fontSize: '34px',
         color: COLORS.textWhite,
@@ -280,7 +280,7 @@ export class MenuScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     this.add
-      .text(GAME_WIDTH / 2, 214, 'SILANG', {
+      .text(GAME_WIDTH / 2, 214, 'HUNT', {
         fontFamily: FONT_DISPLAY,
         fontSize: '44px',
         color: COLORS.textBlue,
