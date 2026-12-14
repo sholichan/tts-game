@@ -25,6 +25,8 @@ export class MenuScene extends Phaser.Scene {
   init() {
     this.activeModal = null;
     this.claimAvailable = true;
+    this.logoTapCount = 0;
+    this.logoLastTapTime = 0;
   }
 
   preload() {
@@ -253,7 +255,11 @@ export class MenuScene extends Phaser.Scene {
     const logo = this.add
       .image(GAME_WIDTH / 2, 112, 'qyubit-logo')
       .setDisplaySize(68, 68)
-      .setOrigin(0.5);
+      .setOrigin(0.5)
+      .setInteractive({ useHandCursor: true });
+
+    const baseScale = logo.scaleX;
+    logo.on('pointerdown', () => this._handleLogoTap(logo, baseScale));
 
     this.tweens.add({
       targets: logo,
@@ -671,6 +677,63 @@ export class MenuScene extends Phaser.Scene {
   // ---------------------------------------------------------------------------
   // INTERACTIONS & MODALS
   // ---------------------------------------------------------------------------
+  _handleLogoTap(logo, baseScale) {
+    const now = this.time.now;
+    if (now - this.logoLastTapTime > 1500) {
+      this.logoTapCount = 0;
+    }
+    this.logoLastTapTime = now;
+    this.logoTapCount += 1;
+
+    this.tweens.killTweensOf(logo, ['scaleX', 'scaleY']);
+    this.tweens.add({
+      targets: logo,
+      scaleX: { from: baseScale * 0.9, to: baseScale },
+      scaleY: { from: baseScale * 0.9, to: baseScale },
+      duration: 100,
+      ease: 'Quad.easeOut',
+    });
+
+    if (this.logoTapCount >= 5) {
+      this.logoTapCount = 0;
+      this._toggleFullscreen();
+    }
+  }
+
+  _toggleFullscreen() {
+    const doc = document;
+    const isFull = Boolean(doc.fullscreenElement || this.scale.isFullscreen);
+
+    if (isFull) {
+      if (doc.fullscreenElement && doc.exitFullscreen) {
+        doc
+          .exitFullscreen()
+          .then(() => this._showToast('Keluar Mode Fullscreen', COLORS.surfaceLight))
+          .catch(() => {
+            if (this.scale.isFullscreen) this.scale.stopFullscreen();
+          });
+      } else if (this.scale.isFullscreen) {
+        this.scale.stopFullscreen();
+        this._showToast('Keluar Mode Fullscreen', COLORS.surfaceLight);
+      }
+    } else {
+      const targetEl = doc.documentElement;
+      if (targetEl && targetEl.requestFullscreen) {
+        targetEl
+          .requestFullscreen()
+          .then(() =>
+            this._showToast('Mode Fullscreen Aktif', COLORS.emeraldDark, COLORS.emerald)
+          )
+          .catch(() => {
+            this.scale.startFullscreen();
+          });
+      } else {
+        this.scale.startFullscreen();
+        this._showToast('Mode Fullscreen Aktif', COLORS.emeraldDark, COLORS.emerald);
+      }
+    }
+  }
+
   _handleClaimBonus() {
     if (this.activeModal) return;
     if (!this.claimAvailable) {
